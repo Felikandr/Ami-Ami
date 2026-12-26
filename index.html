@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+/* Если внешняя картинка не открылась, берём копию из assets */
+addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.src.startsWith('https://i.postimg.cc/'))i.src='assets/'+i.src.split('/').pop()},true);
+addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG')i.parentElement.classList.remove('broken')},true);
+</script>
+<script>
+/* Лёгкий режим для слабых устройств */
+(()=>{
+let v=null;try{v=localStorage.getItem('lite')}catch{}
+const n=navigator;
+const weak=(n.deviceMemory||8)<=4||(n.hardwareConcurrency||8)<=4||!!n.connection?.saveData||matchMedia('(prefers-reduced-motion: reduce)').matches;
+window.LITE=v===null?weak:v==='1';
+document.documentElement.classList.toggle('lite',LITE);
+})();
+</script>
+<title>Госпожа Амалия</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== Стеклянная тема. Цвет свечения меняется здесь: --accent (R,G,B) ===== */
+:root{--accent:251,53,96;
+  --bg:#f3e9ea;--ink:#1c1215;--muted:#72616a;--hi:#b81d44;
+  --glass:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.52));
+  --tile:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.4));
+  --edge:rgba(70,12,28,.15);--shine:rgba(255,255,255,.95);--shadow:rgba(90,15,35,.17);--solid:#faf4f5}
+body.dark{--bg:#070405;--ink:#f7f0f1;--muted:#b09ea3;--hi:#ff8aa4;
+  --glass:linear-gradient(180deg,rgba(27,19,21,.74),rgba(46,32,36,.68));
+  --tile:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.025));
+  --edge:rgba(255,255,255,.11);--shine:rgba(255,255,255,.16);--shadow:rgba(0,0,0,.55);--solid:#171214}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',Inter,system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;padding:24px 12px}
+body::before{content:"";position:fixed;inset:-30px;z-index:-2;pointer-events:none;
+  background:linear-gradient(rgba(120,6,32,.68),rgba(60,3,18,.76)),url("https://i.postimg.cc/FRbFNBtf/bg-blur.jpg"),url("assets/bg-blur.jpg") center/cover no-repeat}
+/* луч света, как на референсе */
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:conic-gradient(from 195deg at 78% -8%,transparent 0deg,rgba(255,255,255,.11) 14deg,transparent 30deg),
+    radial-gradient(60% 45% at 15% 100%,rgba(var(--accent),.16),transparent 70%)}
+.grain{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:2px solid rgb(var(--accent));outline-offset:3px}
+
+/* Основа из стекла */
+.window,.tools,dialog,#say,#ask,#ward,.heard{border:1px solid var(--edge);background:var(--glass);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:inset 0 1px 0 var(--shine),inset 0 0 24px rgba(255,255,255,.025),0 24px 60px var(--shadow)}
+.window{position:relative;max-width:680px;margin:0 auto;border-radius:36px;overflow:clip}
+.box{border:1px solid var(--edge);border-radius:22px;background:var(--tile);box-shadow:inset 0 1px 0 var(--shine),0 8px 24px var(--shadow)}
+dialog.box,#say,#ask,#ward,.heard{background:var(--glass)}
+
+/* Кнопки: стеклянные капсулы с красным свечением */
+.btn,#ward button,#ask button{position:relative;cursor:pointer;text-decoration:none;color:var(--ink);
+  border:1px solid var(--edge);background:var(--tile);
+  box-shadow:inset 0 1px 0 var(--shine),0 6px 18px var(--shadow);
+  transition:transform .2s,box-shadow .25s,border-color .25s,background-color .25s}
+.btn:hover,#ward button:hover,#ask button:hover{transform:translateY(-2px);border-color:rgba(var(--accent),.65);
+  background-color:rgba(var(--accent),.12);box-shadow:inset 0 1px 0 var(--shine),inset 18px 0 30px -18px rgba(var(--accent),.7),0 0 22px rgba(var(--accent),.28)}
+.btn:active,#ward button:active,#ask button:active{transform:scale(.97)}
+.main-btn,#ward button[aria-pressed="true"],.voice.on{
+  border-color:rgba(var(--accent),.7);
+  background:linear-gradient(90deg,rgba(var(--accent),.5),rgba(var(--accent),.14) 55%,rgba(var(--accent),.04));
+  box-shadow:inset 0 1px 0 var(--shine),inset 14px 0 28px -14px rgba(var(--accent),.95),0 0 24px rgba(var(--accent),.3)}
+.main-btn{flex:1;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:17px 26px;border-radius:40px;font-size:1.1rem;font-weight:800;text-align:left}
+.main-btn::after{content:'';position:absolute;top:0;bottom:0;width:60px;left:-90px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-20deg);animation:shine 4s infinite}
+@keyframes shine{60%,100%{left:120%}}
+.more{width:62px;border-radius:50%;font-size:1.2rem;font-weight:800}
+
+/* Боковое меню */
+.ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#rail{position:fixed;z-index:10;left:16px;top:50%;translate:0 -50%;width:66px;transition:width .3s}
+.tools{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:34px}
+.tools button{display:flex;align-items:center;gap:12px;height:44px;flex:none;width:100%;padding:0 11px;border:1px solid transparent;border-radius:30px;
+  background:none;color:var(--ink);font:600 .86rem/1 inherit;font-family:inherit;white-space:nowrap;overflow:hidden;cursor:pointer;transition:background .2s,border-color .2s,box-shadow .25s}
+.tools button:hover{border-color:var(--edge);background:rgba(var(--accent),.14)}
+.label{opacity:0;transition:opacity .2s}
+#rail:hover,#rail:focus-within{width:216px}
+#rail:hover .label,#rail:focus-within .label{opacity:1}
+@media(min-width:1200px){#rail{width:216px}.label{opacity:1}}
+.tools .voice.on{animation:ring 1.4s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(var(--accent),.8)}100%{box-shadow:0 0 0 12px rgba(var(--accent),0)}}
+
+/* Обложка и профиль */
+.cover{aspect-ratio:16/9;position:relative;overflow:hidden;background:#fb3560;
+  -webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.cover img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block;filter:grayscale(1) contrast(1.2) brightness(1.08);mix-blend-mode:multiply;animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{scale:1.09}}
+.avatar{display:block;width:204px;height:204px;margin:-90px auto 0;position:relative;z-index:2;padding:8px;cursor:pointer;overflow:hidden;
+  border:1px solid rgba(var(--accent),.6);border-radius:50%;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px 0 var(--shine),0 0 44px rgba(var(--accent),.4)}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;filter:grayscale(1) contrast(1.5) brightness(.92);transition:filter .3s,transform .3s}
+.avatar::before{content:"";position:absolute;inset:8px;z-index:1;border-radius:50%;pointer-events:none;background:#760a28;mix-blend-mode:screen;transition:opacity .3s}
+.avatar:hover::before,.avatar.color::before{opacity:0}
+.avatar:hover img,.avatar.color img{filter:none;transform:scale(1.04)}
+.broken img{display:none}
+.broken::after{content:'👑';font-size:4rem;position:absolute;inset:0;display:grid;place-items:center}
+main{padding:0 28px 30px}
+.name{text-align:center;margin-top:20px;font-size:2.1rem;font-weight:800;letter-spacing:-.02em}
+.badge{display:inline-grid;place-items:center;width:34px;height:34px;margin-left:8px;vertical-align:4px;font-size:1rem;border-radius:50%;border:1px solid rgba(var(--accent),.6);background:rgba(var(--accent),.2)}
+.handle{text-align:center;color:var(--hi);font-weight:600}
+.bio{text-align:center;max-width:440px;margin:8px auto 0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+.stats .box{text-align:center;padding:16px 6px}
+.stats b{display:block;font-size:1.6rem;font-weight:800;line-height:1.2}
+.stats span{color:var(--muted);font-size:.8rem}
+.actions{display:flex;gap:12px}
+.holiday{margin:20px 0 0;padding:14px 18px;text-align:center;font-weight:600}
+.holiday[hidden]{display:none}
+.ribbon{overflow:hidden;white-space:nowrap;margin:28px -28px 0;padding:9px 0;font-size:.78rem;font-weight:600;letter-spacing:.14em;color:var(--muted);border-block:1px solid var(--edge);background:var(--tile)}
+.ribbon div{display:inline-block;animation:run 24s linear infinite}
+@keyframes run{to{translate:-50% 0}}
+
+/* Разделы */
+h2{font-size:1.3rem;font-weight:800;margin:38px 0 16px;scroll-margin-top:20px}
+h2::before{content:'';display:inline-block;width:3px;height:1em;margin-right:12px;vertical-align:-2px;border-radius:3px;background:rgb(var(--accent));box-shadow:0 0 12px rgb(var(--accent))}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{text-align:left;padding:18px;border-radius:26px;font-size:.92rem}
+.card i{display:block;font-style:normal;font-size:1.5rem;margin-bottom:6px}
+.card small,.line small{display:block;margin-top:8px;color:var(--hi);font-size:.8rem}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gallery button{aspect-ratio:1;padding:5px;overflow:hidden;cursor:zoom-in}
+.gallery button:hover{border-color:rgba(var(--accent),.7);box-shadow:0 0 24px rgba(var(--accent),.35)}
+.gallery img{width:100%;height:100%;object-fit:cover;object-position:center 12%;display:block;border-radius:17px;transition:scale .35s}
+.gallery button:hover img,.gallery button:focus-visible img{scale:1.1}
+.line{list-style:none;border-left:1px solid var(--edge);margin-left:8px;padding-left:24px}
+.line li{position:relative;padding:15px 20px;margin-bottom:12px}
+.line li::before{content:'';position:absolute;left:-29px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:var(--muted)}
+.line li.next{border-color:rgba(var(--accent),.7);background:linear-gradient(90deg,rgba(var(--accent),.38),rgba(var(--accent),.05));box-shadow:0 0 26px rgba(var(--accent),.25)}
+.line li.next::before{background:rgb(var(--accent));box-shadow:0 0 12px 3px rgb(var(--accent))}
+.line strong{display:block;font-size:1.02rem}
+.socials{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.socials a{display:block;text-align:center;padding:14px 4px;border-radius:40px;font-weight:700}
+.socials a small{display:block;font-size:.72rem;color:var(--muted)}
+.sched{list-style:none;padding:6px 20px}
+.sched li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--edge);font-size:.9rem}
+.sched li:last-child{border:0}
+.sched b{white-space:nowrap}
+.sched li span:last-child{text-align:right}
+.asof{margin-top:12px;font-size:.78rem;text-align:center;color:var(--muted)}
+.asof a,footer a{color:var(--hi);font-weight:700}
+.clips{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.clips a{display:block;overflow:hidden;font-size:.8rem;font-weight:700}
+.clips img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.clips span{display:block;padding:10px 14px}
+#fanart{margin-top:12px}
+.cta{text-align:center}
+.cta h2::before{display:none}
+footer{margin-top:32px;text-align:center;font-size:.82rem;color:var(--muted);padding-bottom:180px}
+footer a{word-break:break-all}
+#live iframe{margin-top:28px;min-height:300px}
+#frame iframe,#live iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:18px}
+
+/* Окна */
+dialog{margin:auto;max-width:340px;padding:24px;text-align:center;color:var(--ink);border-radius:30px}
+dialog::backdrop{background:rgba(10,3,5,.65);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog h3{font-weight:800;margin-bottom:8px}
+dialog button.btn{margin-top:18px;padding:11px 30px;border-radius:30px;font-weight:700}
+#lightbox{max-width:min(92vw,600px);padding:10px}
+#lightbox img{display:block;width:100%;max-height:80vh;object-fit:contain;border-radius:22px;cursor:zoom-out}
+#player{width:min(96vw,720px);max-width:96vw;padding:10px}
+
+/* Ассистентка и панели */
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;background:rgb(var(--accent));box-shadow:0 0 12px rgb(var(--accent));transform-origin:left;transform:scaleX(0);z-index:15}
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;opacity:.6}
+#am{position:fixed;right:0;bottom:0;z-index:7;width:clamp(150px,30vw,260px);aspect-ratio:941/1672;pointer-events:none}
+#am.off{display:none}
+#amc{width:100%;height:100%;pointer-events:auto;cursor:pointer;touch-action:none;filter:drop-shadow(0 6px 14px #000a)}
+#say{position:absolute;right:62%;bottom:58%;width:190px;padding:12px 16px;border-radius:22px;font-size:.83rem;pointer-events:auto}
+#am.l #say{right:auto;left:62%}
+#ask,#ward{position:fixed;z-index:11;left:96px;bottom:24px;border-radius:28px;padding:14px}
+#ask{width:min(420px,calc(100vw - 110px))}
+#ward{width:min(300px,calc(100vw - 110px));max-height:70vh;overflow:auto}
+@media(min-width:1200px){#ask,#ward{left:248px}}
+#say[hidden],#ask[hidden],#ward[hidden]{display:none}
+#ward p{font-weight:700;font-size:.78rem;margin:6px 0;color:var(--muted)}
+#ward div,#ask div{display:flex;flex-wrap:wrap;gap:6px}
+#ask div{margin-bottom:10px}
+#ward button,#ask button{padding:7px 13px;border-radius:30px;font-size:.78rem;font-weight:600}
+#ask input{width:100%;padding:11px 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--tile);border:1px solid var(--edge);border-radius:30px}
+.heard{position:fixed;left:12px;right:12px;top:14px;z-index:12;margin:auto;max-width:420px;padding:10px 16px;text-align:center;font-size:.83rem;border-radius:22px}
+.heard:empty{display:none}
+#say:not([hidden]),#ask:not([hidden]),#ward:not([hidden]){animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{opacity:0;scale:.85}}
+
+/* Появление */
+.word{display:inline-block;animation:word .6s both cubic-bezier(.2,1.6,.4,1)}
+@keyframes word{from{opacity:0;translate:0 14px;filter:blur(6px)}}
+.reveal{opacity:0;translate:0 30px;transition:opacity .6s,translate .6s cubic-bezier(.2,1.3,.4,1),transform .2s,box-shadow .25s,border-color .25s}
+.reveal.in{opacity:1;translate:0 0}
+
+/* Телефон и узкий экран: меню внизу, инструменты стеклянной капсулой слева */
+@media(max-width:899px){
+  #rail{left:8px;top:auto;bottom:8px;translate:none;width:56px!important}
+  .tools{padding:5px;border-radius:30px}
+  .tools .label{display:none}
+  #ask,#ward{left:72px;bottom:8px;width:calc(100vw - 80px)}
+  footer{padding-bottom:210px}
+}
+@media(max-width:560px){
+  body{padding:10px 8px}
+  .window{border-radius:30px}
+  .avatar{width:170px;height:170px;margin-top:-60px}
+  main{padding:0 16px 26px}
+  .ribbon{margin-inline:-16px}
+  .stats{gap:8px}
+  .stats b{font-size:1.2rem}
+  .stats span{font-size:.72rem}
+  .cards{grid-template-columns:1fr}
+  .main-btn{padding:15px 20px;font-size:1rem}
+  #am{width:130px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body class="dark">
+<div class="grain" aria-hidden="true"></div>
+<aside id="rail">
+<div class="tools">
+<button type="button" class="theme" id="theme" aria-label="Сменить тему" title="Сменить тему"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg><span class="label">Тема</span></button>
+<button type="button" class="wbtn" id="wbtn" aria-label="Переодеть Амалию" title="Переодеть Амалию"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9V8a2.200 2.200 0 1 0-2.200-2.200M12 9l8.500 6.500c1 .800.500 2.500-1 2.500h-15c-1.500 0-2-1.700-1-2.500Z"/></svg><span class="label">Гардероб</span></button>
+<button type="button" class="amt" id="amt" aria-label="Показать или скрыть Амалию" title="Показать или скрыть Амалию"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="label">Амалия</span></button>
+<button type="button" class="voice" id="voice" aria-label="Голосовое управление" title="Голосовое управление"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg><span class="label">Голос</span></button>
+<button type="button" id="litebtn" aria-label="Лёгкий режим" title="Лёгкий режим"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.500 5 13.500h6l-1 8 8-11h-6Z"/></svg><span class="label">Лёгкий режим</span></button>
+</div>
+</aside>
+<div class="window" id="top-page">
+<header id="hero">
+  <div class="cover">
+    <img src="https://i.postimg.cc/pr2WTJxn/e2557b68b1.jpg" alt="">
+    </div>
+  <div class="hero-title"><p>VTuber · Twitch</p><h1 class="name">Амалия</h1></div>
+  <button class="avatar" id="avatar" aria-label="Фото Амалии">
+    <img src="https://i.postimg.cc/FRXstQB6/7701cca8da.jpg" alt="Госпожа Амалия">
+  </button>
+</header>
+<main>
+  <p class="handle">@mrs.amalia</p>
+  <p class="bio">Я Амалия &lt;3 Познакомимся поближе?~<br>Строгая и великолепная Госпожа Амалия.</p>
+  <div class="actions hero-actions">
+    <a class="box btn main-btn" href="#live"><span>Смотреть стримы</span><span>▶</span></a>
+    <a class="box btn second" href="#exclusive">Exclusive</a>
+  </div>
+  <div class="stats">
+      <div class="box"><b>22</b><span>Возраст</span></div>
+      <div class="box"><b id="days">—</b><span>Дней каналу</span></div>
+      <div class="box"><b>6,9K</b><span>На Twitch</span></div>
+    </div>
+  <div class="ribbon" aria-hidden="true"><div>👑 ГОСПОЖА АМАЛИЯ · SOON · 👑 ГОСПОЖА АМАЛИЯ · SOON · 👑 ГОСПОЖА АМАЛИЯ · SOON · 👑 ГОСПОЖА АМАЛИЯ · SOON · 👑 ГОСПОЖА АМАЛИЯ · SOON · 👑 ГОСПОЖА АМАЛИЯ · SOON · 👑 ГОСПОЖА АМАЛИЯ · SOON · 👑 ГОСПОЖА АМАЛИЯ · SOON · </div></div>
+
+  <section id="about">
+    <p class="eyebrow">About</p><h2>Для близких Ами~</h2>
+    <div class="cards">
+      <button class="box btn card" data-secret="Ты проявляешь настойчивость... это нравится Госпоже."><i>👑</i><b>Мне 22.</b><small>Возраст, достойный уважения</small></button>
+      <button class="box btn card" data-secret="Второй шаг на пути к познанию Амалии. Ты упорен."><i>🎮</i><b>Увлечения:</b> интересные игры, аниме и разумеется доминирование над моими последователями//~<small>Ты можешь стать частью моих увлечений</small></button>
+      <button class="box btn card" data-secret="Три клика - три доказательства твоего интереса. Госпожа замечает это."><i>✨</i><b>Люблю сочетать в себе хорнявость, милоту и щепотку властности</b><br>🦊 + 💕 + 👑 = 💖<small>Идеальное сочетание для управления тобой</small></button>
+      <button class="box btn card" data-secret="Четвертое прикосновение. Ты явно хочешь узнать больше. Может, ты достоин?"><i>⚜️</i><b>Мое слово - закон для тех, кто решил следовать за мной</b><small>Готова ли ты подчиниться?</small></button>
+    </div>
+    <h3 id="world">Хронология Величества</h3>
+    <ul class="line">
+      <li class="box"><strong>15.07.24 · День рождения канала</strong>Начало пути<small>Ты опоздал на самое начало, но еще можешь наверстать</small></li>
+      <li class="box"><strong>23.11.24 · ПреДебют</strong>Первый шепот<small>Первые шаги к признанию моего величия</small></li>
+      <li class="box next"><strong>SOON 2025 · Дебют</strong>Великое начало<small>Приготовься стать свидетелем моего триумфа</small></li>
+    </ul>
+  </section>
+
+  <section id="gallery">
+    <p class="eyebrow">Gallery</p><h2>Арты и образы</h2>
+    <div class="gallery">
+<figure>
+  <button class="box" aria-label="Открыть: Новогодняя ночь" data-cap="Новогодняя ночь" data-date=""><img src="https://i.postimg.cc/3RjrYcM3/acbf853eb1.jpg" alt="Новогодняя ночь" loading="lazy"></button>
+  <figcaption><b>Новогодняя ночь</b><time></time></figcaption>
+</figure>
+<figure>
+  <button class="box" aria-label="Открыть: Дежурная медсестра" data-cap="Дежурная медсестра" data-date=""><img src="https://i.postimg.cc/VvYf6W1C/e25e5d11d9.jpg" alt="Дежурная медсестра" loading="lazy"></button>
+  <figcaption><b>Дежурная медсестра</b><time></time></figcaption>
+</figure>
+<figure>
+  <button class="box" aria-label="Открыть: Спортивный вечер" data-cap="Спортивный вечер" data-date=""><img src="https://i.postimg.cc/rwGfGGLp/1d56a6387f.jpg" alt="Спортивный вечер" loading="lazy"></button>
+  <figcaption><b>Спортивный вечер</b><time></time></figcaption>
+</figure>
+<figure>
+  <button class="box" aria-label="Открыть: Пляжный день" data-cap="Пляжный день" data-date=""><img src="https://i.postimg.cc/mDW2xG5K/7ff08bbe61.jpg" alt="Пляжный день" loading="lazy"></button>
+  <figcaption><b>Пляжный день</b><time></time></figcaption>
+</figure>
+<figure>
+  <button class="box" aria-label="Открыть: Горничная" data-cap="Горничная" data-date=""><img src="https://i.postimg.cc/bYDcx5Vj/7b3c8a52f4.jpg" alt="Горничная" loading="lazy"></button>
+  <figcaption><b>Горничная</b><time></time></figcaption>
+</figure>
+<figure>
+  <button class="box" aria-label="Открыть: Салун на закате" data-cap="Салун на закате" data-date=""><img src="https://i.postimg.cc/1t15xZdh/908c2c766c.jpg" alt="Салун на закате" loading="lazy"></button>
+  <figcaption><b>Салун на закате</b><time></time></figcaption>
+</figure>
+    </div>
+  </section>
+
+  <section id="stream">
+    <p class="eyebrow" id="live-anchor">Live</p><h2>Twitch, клипы и расписание</h2>
+    <a class="box btn main-btn" href="https://www.twitch.tv/amalia_goddes" target="_blank" rel="noopener"><span>Открыть канал на Twitch</span><span>↗</span></a>
+    <div id="live"></div>
+    <h3 id="schedule">Недавние стримы</h3>
+    <ul class="box sched"></ul>
+    <p class="asof">Данные на 24.12.2026. Свежее — на <a href="https://www.twitch.tv/amalia_goddes" target="_blank" rel="noopener">Twitch</a>.</p>
+    <h3 id="clips">Клипы</h3>
+    <div class="clips"></div>
+  </section>
+
+  <section id="hall">
+    <p class="eyebrow">Fan Zone</p><h2>Фан-арт и сообщество</h2>
+    <div class="duo">
+      <a class="box btn tile" href="https://discord.gg/4hRXEcgvFf" target="_blank" rel="noopener"><b>Discord</b><small>Общение с сообществом</small></a>
+      <a class="box btn tile" href="https://t.me/amalia_goddess" target="_blank" rel="noopener"><b>Telegram</b><small>Новости Госпожи</small></a>
+    </div>
+    <h3>Зал последователей</h3>
+    <ul class="box sched" id="top"></ul>
+    <h3>Фан-арт</h3>
+    <p class="box empty">Здесь появятся работы поклонников~</p>
+    <div class="gallery" id="fanart"></div>
+  </section>
+
+  <section id="exclusive">
+    <p class="eyebrow">Exclusive</p><h2>Boosty и подписки</h2>
+    <div class="duo">
+      <a class="box btn tile vip" id="boosty"><b>Boosty</b><small>Скоро открытие</small></a>
+      <a class="box btn tile" href="https://www.twitch.tv/amalia_goddes" target="_blank" rel="noopener"><b>Подписка на Twitch</b><small>Кнопка «Подписаться» на канале</small></a>
+    </div>
+    <div class="cta">
+      <h3 id="cta">Готов доказать свою преданность?<br>Твой первый шаг...</h3>
+      <div class="actions">
+        <button class="box btn main-btn write"><span>Только если ты осмелишься</span><span>→</span></button>
+        <button class="box btn more" id="more" aria-label="Секрет">•••</button>
+      </div>
+    </div>
+  </section>
+
+  <footer id="social">
+    <h2>Где меня найти</h2>
+    <div class="socials"></div>
+    <div class="contacts">
+      <button class="box btn main-btn write"><span>Написать Госпоже</span><span>+</span></button>
+      <p>Business: <a href="mailto:amaliagoddessyt@amail.com">amaliagoddessyt@amail.com</a></p>
+      <p>Все права защищены. Неповиновение карается.</p>
+    </div>
+  </footer>
+</main>
+</div>
+
+<dialog class="box" id="dialog">
+  <h3 id="dTitle"></h3>
+  <p id="dText"></p>
+  <form method="dialog"><button class="box btn">Закрыть</button></form>
+</dialog>
+
+<dialog id="lightbox" aria-label="Просмотр арта">
+  <button type="button" class="lb x" id="lbx" aria-label="Закрыть">✕</button>
+  <button type="button" class="lb prev" id="lbp" aria-label="Предыдущий">‹</button>
+  <img id="big" alt="">
+  <button type="button" class="lb next" id="lbn" aria-label="Следующий">›</button>
+  <p id="lbcap"><b></b><time></time></p>
+</dialog>
+
+<dialog class="box" id="player"><div id="frame"></div><form method="dialog"><button class="box btn">Закрыть</button></form></dialog>
+
+<div class="progress" id="progress"></div>
+<div class="box heard" id="heard" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+function say(text){
+  $('#am').classList.remove('off');
+  const s=$('#say'); s.textContent=text; s.hidden=false;
+  if(window.amaliaTalk) amaliaTalk(Math.min(4,1+text.length/30));
+  clearTimeout(say.t); say.t=setTimeout(()=>s.hidden=true,6000);
+}
+function show(title, text){ say(title+' '+text); }
+document.querySelectorAll('.card').forEach(c =>
+  c.onclick = () => show('Ты нашел секретное послание!', c.dataset.secret));
+document.querySelectorAll('.write').forEach(b =>
+  b.onclick = () => show('Госпожа Амалия оценивает твою смелость...', 'Связь через официальный email: amaliagoddessyt@amail.com'));
+$('#more').onclick = () => show('Госпожа Амалия ценит твою внимательность', 'Возможно, ты достоин большего, чем кажется на первый взгляд...');
+$('#avatar').onclick = e => e.currentTarget.classList.toggle('color');
+document.querySelectorAll('.cover img,.avatar img').forEach(img =>
+  img.onerror = () => img.parentElement.classList.add('broken'));
+$('#days').textContent = Math.floor((Date.now() - new Date(2024, 6, 15)) / 864e5);
+
+// Слова появляются по очереди
+let n = 0;
+document.querySelectorAll('.bio,.handle').forEach(el => {
+  [...el.childNodes].forEach(node => {
+    if (node.nodeType !== 3) return;
+    const parts = node.textContent.split(/(\s+)/).map(w => {
+      if (!w.trim()) return document.createTextNode(w);
+      const span = document.createElement('span');
+      span.className = 'word';
+      span.style.animationDelay = (n++ * .07) + 's';
+      span.textContent = w;
+      return span;
+    });
+    node.replaceWith(...parts);
+  });
+});
+
+// Появление блоков при прокрутке
+const seen = new IntersectionObserver(list => list.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
+}));
+document.querySelectorAll('.stats .box,.card,.gallery figure,.line li').forEach((el, i) => {
+  el.classList.add('reveal');
+  el.style.transitionDelay = (i % 3 * .08) + 's';
+  el.addEventListener('transitionend', () => el.style.transitionDelay = '0s', {once:true});
+  seen.observe(el);
+});
+
+// Полоса прокрутки
+let scrolling = false;
+addEventListener('scroll', () => {
+  if (scrolling) return; scrolling = true;
+  requestAnimationFrame(() => {
+    scrolling = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    $('#progress').style.transform = `scaleX(${max ? scrollY / max : 0})`;
+  });
+}, {passive:true});
+
+// 3D-наклон аватарки
+const ava = $('#avatar');
+ava.addEventListener('pointermove', e => {
+  const r = ava.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  ava.style.transform = `perspective(600px) rotateY(${x * 18}deg) rotateX(${-y * 18}deg)`;
+});
+ava.addEventListener('pointerleave', () => ava.style.transform = '');
+
+// Голосовые команды
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+const help = 'Скажите: вниз, вверх, познакомиться, мир, путь, написать, секрет, цвет, галерея, тема, санта, ведьма, горничная, кимоно, платье, классика, гардероб, закрыть, стоп';
+const go = id => $(id).scrollIntoView({behavior:'smooth'});
+const fit = n => () => { const b = $(`#ward [data-look="${n}"]`); if (b) b.click(); };
+const commands = [
+  [/сант|новогодн/, fit('santa')],
+  [/ведьм/, fit('witch')],
+  [/горничн/, fit('maid')],
+  [/кимоно/, fit('kimono')],
+  [/вечерн|плать/, fit('gown')],
+  [/pgst|пгст/, fit('pgst')],
+  [/классик|обычн/, fit('')],
+  [/гардероб|наряд|переоде/, () => $('#wbtn').click()],
+  [/стоп|хватит|выключи/, () => setVoice(false)],
+  [/закрой|закрыть/, () => document.querySelectorAll('dialog[open]').forEach(d => d.close())],
+  [/вниз|ниже|дальше/, () => scrollBy({top: innerHeight * .7, behavior:'smooth'})],
+  [/наверх|вверх|выше|начало/, () => scrollTo({top: 0, behavior:'smooth'})],
+  [/познаком/, () => go('#about')],
+  [/стрим|твич|клип|расписан/, () => go('#stream')],
+  [/фан|сообществ|зал/, () => go('#hall')],
+  [/буст|boosty|подписк|эксклюзив/, () => go('#exclusive')],
+  [/соцсет|контакт/, () => go('#social')],
+  [/(^| )мир|хронолог/, () => go('#world')],
+  [/путь|последовател/, () => go('#cta')],
+  [/написа|напиши|почт/, () => $('.write').click()],
+  [/галере|арты/, () => go('#gallery')],
+  [/тема|тему|ночь|ночная|дневная/, () => $('#theme').click()],
+  [/секрет/, () => $('#more').click()],
+  [/цвет|фильтр/, () => ava.classList.toggle('color')]
+];
+let rec, listening = false;
+function run(text){
+  text = text.toLowerCase().trim();
+  $('#heard').textContent = 'Слышу: ' + text;
+  const found = commands.find(c => c[0].test(text));
+  if (found) { found[1](); if ($('#say').hidden) say('Как пожелаешь~'); }
+  clearTimeout(run.t);
+  run.t = setTimeout(() => $('#heard').textContent = '', 2500);
+}
+function setVoice(on){
+  listening = on;
+  $('#voice').classList.toggle('on', on);
+  $('#voice .label').textContent = on ? 'Слушаю' : 'Голос';
+  clearTimeout(run.t);
+  $('#heard').textContent = on ? help : '';
+  if (on) run.t = setTimeout(() => $('#heard').textContent = '', 7000);
+  if (!on) { if (rec) rec.stop(); return; }
+  if (!rec) {
+    rec = new Speech();
+    rec.lang = 'ru-RU';
+    rec.continuous = true;
+    rec.onresult = e => { const r = e.results[e.results.length - 1]; if (r.isFinal) run(r[0].transcript); };
+    rec.onerror = e => {
+      if (['not-allowed','service-not-allowed','audio-capture','network'].includes(e.error)) {
+        setVoice(false);
+        $('#heard').textContent = 'Микрофон или распознавание недоступны';
+      }
+    };
+    rec.onend = () => { if (listening) setTimeout(() => { if (listening) try { rec.start(); } catch {} }, 300); };
+  }
+  try { rec.start(); } catch {}
+}
+$('#voice').onclick = () => {
+  if (!Speech) { $('#heard').textContent = 'Этот браузер не распознаёт речь. Откройте сайт в Chrome.'; return; }
+  setVoice(!listening);
+};
+// Если микрофон уже разрешён, включаемся сами
+if (Speech && navigator.permissions) navigator.permissions.query({name:'microphone'})
+  .then(p => { if (p.state === 'granted') setVoice(true); }).catch(() => {});
+
+// Лайтбокс открывается ниже, в отдельном скрипте
+
+// Лёгкий режим
+$('#litebtn').setAttribute('aria-pressed',LITE);
+if(LITE) $('#litebtn .label').textContent='Лёгкий: вкл';
+$('#litebtn').onclick=()=>{try{localStorage.setItem('lite',LITE?'0':'1')}catch{}location.reload()};
+
+// День / ночь
+function setTheme(dark){
+  document.body.classList.toggle('dark', dark);
+}
+$('#theme').onclick = () => {
+  const dark = !document.body.classList.contains('dark');
+  setTheme(dark);
+  try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
+};
+try { setTheme(localStorage.getItem('theme') !== 'light'); } catch {}
+
+// Параллакс аватарки
+if (!LITE && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  addEventListener('scroll', () => ava.style.translate = `0 ${-Math.min(scrollY * .1, 24)}px`, {passive:true});
+</script>
+<script>
+/* ===== НАСТРОЙКИ: впишите свои ссылки и расписание ===== */
+const LINKS = {Twitch:'https://www.twitch.tv/amalia_goddes', Telegram:'https://t.me/amalia_goddess',
+  YouTube:'https://www.youtube.com/@Amalia_Goddess', TikTok:'https://www.tiktok.com/@amalia__goddes',
+  Discord:'https://discord.gg/4hRXEcgvFf', VK:'https://vk.com/amaliagoddess'};
+const SCHEDULE = [['23 декабря','4 ч 40 мин','League of Legends и др.'], ['20 декабря','4 ч 10 мин','Общение'],
+  ['18 декабря','6 ч 5 мин','Общение'], ['16 декабря','7 ч 15 мин','Общение и др.']]; // данные на 24.12.2026
+
+(()=>{
+const box=document.querySelector('.socials');
+for(const [name,url] of Object.entries(LINKS)){
+  const a=document.createElement('a'); a.className='box btn'; a.textContent=name;
+  if(url){a.href=url;a.target='_blank';a.rel='noopener'}
+  else{const m=document.createElement('small');m.textContent='скоро';a.appendChild(m)}
+  box.appendChild(a);
+}
+const list=document.querySelector('.sched');
+for(const row of (SCHEDULE.length?SCHEDULE:[['Расписание появится после дебюта~']])){
+  const li=document.createElement('li');
+  row.forEach((v,i)=>{const e=document.createElement(i===1?'b':'span');e.textContent=v;li.appendChild(e)});
+  list.appendChild(li);
+}
+})();
+</script>
+<script>
+/* ===== Новогодний режим: с 1 декабря по 14 января ===== */
+(()=>{
+const d=new Date(), m=d.getMonth();
+window.HOLIDAY = m===11 || (m===0 && d.getDate()<=14);
+if(!HOLIDAY) return;
+const year = m===11 ? d.getFullYear()+1 : d.getFullYear();
+const hi=document.createElement('p'); hi.className='box holiday';
+hi.textContent=`🎄 С Новым ${year} годом, мои последователи! Госпожа желает вам тепла, удачи и послушания~`;
+document.querySelector('.stats').before(hi);
+if(LITE||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+const c=document.createElement('canvas'); c.id='snow'; c.setAttribute('aria-hidden','true'); document.body.appendChild(c);
+const g=c.getContext('2d');
+const F=Array.from({length:innerWidth<560?45:90},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,v:.03+Math.random()*.06,p:Math.random()*6}));
+let last;
+(function fall(now=0){
+  requestAnimationFrame(fall);
+  if(last!==undefined&&now-last<31) return;
+  const dt=Math.min(.05,(now-(last??now))/1000); last=now;
+  if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}
+  g.clearRect(0,0,c.width,c.height); g.fillStyle='#fff';
+  for(const f of F){ f.y=(f.y+f.v*dt)%1; g.beginPath(); g.arc(f.x*c.width+Math.sin(now/900+f.p)*14, f.y*c.height, f.r, 0, 7); g.fill() }
+})();
+})();
+
+</script>
+<div class="box" id="ward" hidden>
+<p>Готовый образ</p><div><button type="button" data-look="">Классика</button><button type="button" data-look="santa">🎅 Санта</button><button type="button" data-look="witch">🧙 Ведьма</button><button type="button" data-look="maid">🤍 Горничная</button><button type="button" data-look="kimono">🌸 Кимоно</button><button type="button" data-look="gown">🌹 Вечернее</button><button type="button" data-look="pgst">pgst</button></div>
+<div style="margin-top:12px"><button type="button" id="wx">Закрыть</button></div>
+</div>
+<div id="am"><div class="box" id="say" role="status" hidden></div><canvas id="amc" aria-label="Амалия, ассистент"></canvas></div>
+<script>
+(()=>{
+
+function loadImg(i,src){
+ if(src.startsWith('http')){i.crossOrigin='anonymous';i.onerror=()=>{i.onerror=null;i.src='assets/'+src.split('/').pop()}}
+ i.src=src;
+}
+const D=[{"n": "art", "x": 0, "y": 0, "w": 941, "h": 1672, "nx": 94, "ny": 168, "src": "https://i.postimg.cc/ZnTbRxZK/cbb77776bf.webp"}, {"n": "shut", "x": 390, "y": 60, "w": 180, "h": 160, "nx": 18, "ny": 16, "src": "https://i.postimg.cc/RFhGzjJV/3c33d509d2.webp"}, {"n": "blinkL", "x": 390, "y": 60, "w": 70, "h": 160, "nx": 10, "ny": 16, "src": "https://i.postimg.cc/bYDcx5Vp/5a829c9a63.webp"}, {"n": "blinkR", "x": 460, "y": 60, "w": 110, "h": 160, "nx": 10, "ny": 16, "src": "https://i.postimg.cc/C1CMS633/a34f4e75d3.webp"}, {"n": "hornL", "x": 300, "y": 62, "w": 78, "h": 95, "nx": 8, "ny": 8, "src": "https://i.postimg.cc/wBmTbB02/44b7f8d10f.webp"}, {"n": "hornR", "x": 505, "y": -26, "w": 87, "h": 121, "nx": 8, "ny": 8, "src": "https://i.postimg.cc/vmVHSm3L/1597927feb.webp"}];
+const cv=document.getElementById('amc'),gl=cv.getContext('webgl2',{premultipliedAlpha:true});
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+const pg=gl.createProgram();
+gl.attachShader(pg,sh(35633,`#version 300 es
+in vec2 p,u;uniform vec2 res,off;uniform float k;out vec2 v;void main(){vec2 q=(p*k+off)/res*2.-1.;gl_Position=vec4(q.x,-q.y,0,1);v=u;}`));
+gl.attachShader(pg,sh(35632,`#version 300 es
+precision mediump float;in vec2 v;uniform sampler2D t;uniform float a;out vec4 o;void main(){o=texture(t,v)*a;}`));
+gl.linkProgram(pg);gl.useProgram(pg);
+const loc=n=>gl.getUniformLocation(pg,n),uRes=loc('res'),uOff=loc('off'),uK=loc('k'),uA=loc('a');
+gl.enable(gl.BLEND);gl.blendFunc(1,771);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+const aP=gl.getAttribLocation(pg,'p'),aU=gl.getAttribLocation(pg,'u');
+function layer(d,img){
+ const nx=LITE?Math.ceil(d.nx/2):d.nx,ny=LITE?Math.ceil(d.ny/2):d.ny,uv=[],base=[],ix=[];
+ for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){uv.push(i/nx,j/ny);base.push(d.x+d.w*i/nx,d.y+d.h*j/ny)}
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;ix.push(a,a+1,b,a+1,b+1,b)}
+ const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ const buf=(t,data,use)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,data,use);return b};
+ const pb=buf(34962,new Float32Array(base),35048);gl.enableVertexAttribArray(aP);gl.vertexAttribPointer(aP,2,5126,false,0,0);
+ buf(34962,new Float32Array(uv),35044);gl.enableVertexAttribArray(aU);gl.vertexAttribPointer(aU,2,5126,false,0,0);
+ buf(34963,new Uint16Array(ix),35044);
+ const tx=gl.createTexture();gl.bindTexture(3553,tx);gl.texImage2D(3553,0,6408,6408,5121,img);gl.generateMipmap(3553);gl.texParameteri(3553,10241,9987);
+ gl.texParameteri(3553,10242,33071);gl.texParameteri(3553,10243,33071);
+ return{n:d.n,vao,pb,tx,base,pos:new Float32Array(base),count:ix.length}
+}
+let follow=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let L={},t=0,last,paused=false,px=0,py=0,tx=0,ty=0,blink=0,nextBlink=2,talk=0,mood=0,double=0,wink=0;
+// springs give follow-through: the head arrives first, hair, tail and horns lag and settle
+let vx=0,vy=0,hx=0,hv=0,flap=0,flick=0,nod=0,nodv=0,nextFlap=4,nextFlick=2.5,nextLook=3,lookX=0,lookY=0,held=0,touched=-9;
+const rot=(x,y,cx,cy,a)=>{const s=Math.sin(a),c=Math.cos(a);return[cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c]};
+const clamp=v=>Math.max(0,Math.min(1,v));
+const sm=v=>{v=clamp(v);return v*v*(3-2*v)};
+const env=(v,d)=>v>0?Math.sin(Math.PI*(1-v/d)):0;
+function warp(x,y){
+ const X=x,Y=y,c=t*1.75,br=Math.sin(c-.35*Math.cos(c)),lag=hx-px,fl=env(flap,1.4);
+ const beat=(w,p)=>(Math.sin(t*1.7-w*1.3+p)*.075+fl*Math.sin((1.4-flap)*11-w*2.2)*.15-.012+br*.012)*w;
+ let w=sm((250-X)/140)*sm((470-Y)/60);
+ if(w){[x,y]=rot(x,y,310,290,-beat(w,0));x+=fl*8*w}
+ w=sm((X-700)/170)*sm((430-Y)/60);
+ if(w){[x,y]=rot(x,y,660,300,beat(w,.25));x-=fl*8*w}
+ w=sm((X-(825-60*clamp((Y-870)/40)))/70)*sm((Y-700)/40)*sm((1070-Y)/25);
+ if(w){const u=clamp((Y-720)/300),a=w*u,q=t*1.5-(Y-720)/125,f=env(flick,.9)*Math.sin((.9-flick)*14-u*3);
+   x+=(Math.sin(q)*19+Math.sin(q*2.3)*4+f*26-lag*16)*a;y+=(Math.cos(q)*8-f*12)*a}
+ const h=sm((230-Math.hypot(X-475,Y-105))/120);
+ if(h){const ang=Math.sin(t*.73)*.02+Math.sin(t*.31+1)*.012+px*.032+nod*.05;
+   [x,y]=rot(x,y,520,240,ang*h);x+=px*7*h;y+=(py*5-br*1.2+nod*5)*h;
+   x+=px*(Math.max(0,1-Math.hypot(X-470,Y-145)/90))*4}
+ const lock=sm((Y-70)/170)*sm((Math.abs(X-475)-58)/45)*sm((215-Math.hypot(X-475,Y-105))/55);
+ if(lock)x+=(Math.sin(t*1.7+Y*.03+X*.01)*3.2+Math.sin(t*3.1+Y*.05)*1.2+lag*9+nodv*.6)*lock;
+ const up=clamp((1560-Y)/1200),shift=Math.sin(t*.55);
+ x+=(shift*7+Math.sin(t*.95)*3+px*8)*up*up;
+ // weight shift: hips travel against the shoulders, feet stay planted
+ x+=-shift*5*Math.exp(-(((Y-720)/280)**2))*sm((825-X)/80);
+ x+=(X-475)*br*.008*Math.exp(-(((Y-390)/130)**2));
+ y-=br*4.2*clamp((760-Y)/350)-Math.abs(shift)*2*up;
+ return[x,y]
+}
+function draw(l,off,k,al=1){
+ const p=l.pos,b=l.base;
+ for(let i=0;i<b.length;i+=2){const q=warp(b[i],b[i+1]);p[i]=q[0];p[i+1]=q[1]}
+ gl.bindVertexArray(l.vao);gl.bindBuffer(34962,l.pb);gl.bufferSubData(34962,0,p);gl.bindTexture(3553,l.tx);
+ gl.uniform2f(uOff,off[0],off[1]);gl.uniform1f(uK,k);gl.uniform1f(uA,al);gl.drawElements(4,l.count,5123,0)
+}
+const STEP=1000/(LITE?20:30);
+function frame(now){
+ requestAnimationFrame(frame);
+ if(last!==undefined&&now-last<STEP-2)return;
+ if(!cv.clientWidth){last=now;return} // скрыта — ничего не считаем
+ const dt=Math.min(.05,(now-(last??now))/1000);last=now;
+ if(!paused){t+=dt;
+  if(!held&&t-touched>2){nextLook-=dt;if(nextLook<0){nextLook=2.5+Math.random()*4;lookX=follow?(Math.random()-.5)*1.3:0;lookY=follow?(Math.random()-.5)*.8:0}tx=lookX;ty=lookY}
+  vx+=((tx-px)*38-vx*9)*dt;px+=vx*dt;vy+=((ty-py)*38-vy*9)*dt;py+=vy*dt;
+  hv+=((px-hx)*55-hv*5.5)*dt;hx+=hv*dt;
+  nodv+=(-nod*60-nodv*7)*dt;nod+=nodv*dt;
+  flap-=dt;flick-=dt;wink-=dt;talk-=dt;blink-=dt;
+  nextFlap-=dt;if(nextFlap<0){flap=1.4;nextFlap=6+Math.random()*6}
+  nextFlick-=dt;if(nextFlick<0){flick=.9;nextFlick=4+Math.random()*5}
+  nextBlink-=dt;if(nextBlink<0){blink=.2;if(double){double=0;nextBlink=2.2+Math.random()*3.5}else{double=Math.random()<.22;nextBlink=double?.3:2.2+Math.random()*3.5}}
+ }
+ const r=Math.min(devicePixelRatio,LITE?1:1.5),W=Math.round(cv.clientWidth*r),H=Math.round(cv.clientHeight*r);
+ if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
+ gl.viewport(0,0,W,H);gl.clear(16384);gl.uniform2f(uRes,W,H);
+ const k=Math.min(W/941,H/1672)*.93,o=[(W-941*k)/2,H-1672*k-H*.005];
+ const full=A['fit_'+wear.outfit];if(full)draw(full,o,k);else{draw(L.art,o,k);draw(L.hornL,o,k);draw(L.hornR,o,k)}
+ emoT-=dt;
+ // пока новый наряд грузится, виден классический: лицо другого наряда на него не накладываем
+ if(emo&&emoT>0&&emoSet===setName()&&(full||!wear.outfit)){emoA=Math.min(1,emoA+dt*7);draw(A[emo],o,k,Math.min(emoA,emoT*5));return}
+ if(talk>0?Math.sin(t*13)+Math.sin(t*21)*.6<.15:mood>0||wink>.15)draw(L.shut,o,k);
+ const lid=mood==2?1:Math.min(1,env(blink,.2)*1.8),wk=Math.min(1,env(wink,.9)*2.5);
+ if(lid>0)draw(L.blinkL,o,k,lid);
+ if(Math.max(lid,wk)>0)draw(L.blinkR,o,k,Math.max(lid,wk));
+}
+Promise.all(D.map(d=>new Promise(res=>{const i=new Image;i.onload=()=>res([d,i]);loadImg(i,d.src)}))).then(a=>{a.forEach(([d,i])=>L[d.n]=layer(d,i));dressUp();requestAnimationFrame(frame)});
+const move=e=>{if(!follow)return;touched=t;tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1};
+addEventListener('pointermove',move,{passive:true});
+cv.onpointerdown=()=>{held=0;touched=t;nodv+=5;wink=.9;flap=1.4};
+window.amaliaTalk=s=>{talk=s;nodv+=3};
+
+/* ===== Гардероб ===== */
+var A={},wear={outfit:window.HOLIDAY?'santa':''};
+try{const v=JSON.parse(localStorage.getItem('outfit'));if(v!==null)wear.outfit=v}catch{}
+// готовые наряды: отдельная картинка целиком, выровненная по лицу; загружается при первом выборе
+const OUTFITS={"pgst":{"x":51,"y":-7,"w":902,"h":1545,"src":"https://i.postimg.cc/ydCYqzbX/4f175f92c9.webp"},"santa":{"x":66,"y":-25,"w":868,"h":1686,"src":"https://i.postimg.cc/XJ67M0P0/8b917b8aaa.webp"},"witch":{"x":53,"y":-66,"w":894,"h":1714,"src":"https://i.postimg.cc/85gP8V0b/61c93b3616.webp"},"maid":{"x":42,"y":-25,"w":902,"h":1695,"src":"https://i.postimg.cc/d1RQwxMs/b16340c5d7.webp"},"kimono":{"x":52,"y":-19,"w":888,"h":1676,"src":"https://i.postimg.cc/XqVjJk3v/c6b34f059e.webp"},"gown":{"x":6,"y":-15,"w":930,"h":1671,"src":"https://i.postimg.cc/W3cbRPHB/8305439653.webp"}};
+const loading={};
+const EMO={"pgst":{"wow":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/Jn0KW9Hr/4a9e9aab6e.webp"},"wow2":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/gcXFV7tF/6c5b4b36ed.webp"},"wink":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/vZ7077d8/2a7ada61cb.webp"},"angry":{"x":389,"y":52,"w":162,"h":178,"src":"https://i.postimg.cc/QtZxLryJ/6240a770a9.webp"},"shy":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/4dv4sFD0/985ea71424.webp"},"dizzy":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/SRySsfqr/fc4e46e44b.webp"},"cry":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/pr2WTJxB/fb1dde7e6a.webp"},"bored":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/90WmMYVZ/efa2eba5be.webp"},"calm":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/brzyJ98x/f306689372.webp"},"smile":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/NG9q6nCQ/5e9428ea30.webp"},"love":{"x":389,"y":82,"w":266,"h":148,"src":"https://i.postimg.cc/d1RQwxMP/a481fcfa03.webp"},"shock":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/zvJzBF5W/e900390572.webp"}},"santa":{"smile":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/Twj2f48W/c5e6c943c5.webp"},"joy":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/9MHF3jnN/7272b6a993.webp"},"calm":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/C1CMSQy8/cf75d0f993.webp"},"bored":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/xCGjnFwB/a2ea1b4046.webp"},"wink":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/5tCNktnQ/13f2ba02d4.webp"},"sly":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/ZRPY4DG2/a1799c250b.webp"},"angry":{"x":389,"y":45,"w":161,"h":185,"src":"https://i.postimg.cc/447k602J/4e656e8a1c.webp"},"playful":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/k5bXh5fB/0448f5fce5.webp"},"love":{"x":389,"y":82,"w":249,"h":148,"src":"https://i.postimg.cc/mkbLDyRN/f337b7de95.webp"},"think":{"x":389,"y":82,"w":222,"h":148,"src":"https://i.postimg.cc/Y9BqcwsV/7770f6c171.webp"},"shock":{"x":389,"y":82,"w":231,"h":148,"src":"https://i.postimg.cc/NMvfhwzb/65a3611364.webp"},"dizzy":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/vT1P5pQg/04de148ee6.webp"},"sleepy":{"x":389,"y":82,"w":254,"h":148,"src":"https://i.postimg.cc/Hx0WdhGW/b3e37e1290.webp"}},"witch":{"smile":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/50WNcMRn/62df35f183.webp"},"shy":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/pTMXNt6G/695b319aca.webp"},"angry":{"x":389,"y":45,"w":161,"h":185,"src":"https://i.postimg.cc/DwQxQQKy/2b0f985b50.webp"},"sad":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/85gP8V0Z/65c5c12b9d.webp"},"wow":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/RF1C4Dr6/c4878764bc.webp"},"sleepy":{"x":389,"y":82,"w":254,"h":148,"src":"https://i.postimg.cc/C1pLyVQD/45ff6cd1cb.webp"},"love":{"x":389,"y":82,"w":249,"h":148,"src":"https://i.postimg.cc/VvYf6W1j/efa3442b93.webp"},"scared":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/wvYTKdGG/747bf2953d.webp"},"think":{"x":389,"y":82,"w":222,"h":148,"src":"https://i.postimg.cc/NM8GBzh5/be84c183b4.webp"},"sly":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/MT0ZqFkq/b2118a2519.webp"},"joy":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/qqkJRx02/ebe2412de6.webp"},"cry":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/vm3XkQTx/2cb7f69d98.webp"},"annoyed":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/xdzTFdtK/33f65e05bd.webp"},"tired":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/pTQVR6Nx/ac8bade8aa.webp"},"calm":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/ZnTbRxZP/f79ed14bde.webp"}},"maid":{"smile":{"x":388,"y":81,"w":162,"h":150,"src":"https://i.postimg.cc/hj84c3k5/9289a0d1ba.webp"},"shy":{"x":388,"y":81,"w":162,"h":150,"src":"https://i.postimg.cc/LX5vMrgH/2bdacf5141.webp"},"angry":{"x":388,"y":45,"w":162,"h":186,"src":"https://i.postimg.cc/Twj2f48h/bd3d0f2641.webp"},"sad":{"x":388,"y":81,"w":162,"h":150,"src":"https://i.postimg.cc/KYMvsYJ7/2804952fab.webp"},"wow":{"x":388,"y":81,"w":162,"h":150,"src":"https://i.postimg.cc/cHG4qNbm/650df30b4c.webp"},"sleepy":{"x":388,"y":81,"w":255,"h":150,"src":"https://i.postimg.cc/vBTXdpx8/4ac3a9d523.webp"},"joy":{"x":388,"y":81,"w":162,"h":150,"src":"https://i.postimg.cc/76rYvyRv/8b2b00d1ed.webp"},"playful":{"x":388,"y":81,"w":162,"h":150,"src":"https://i.postimg.cc/B6fQWGV5/620046a8d5.webp"},"sly":{"x":388,"y":81,"w":162,"h":146,"src":"https://i.postimg.cc/GtZXKq2c/02fecc1ea5.webp"},"cry":{"x":388,"y":81,"w":162,"h":150,"src":"https://i.postimg.cc/cH710bqv/c1d67a63b7.webp"},"scared":{"x":388,"y":81,"w":159,"h":150,"src":"https://i.postimg.cc/D0WC1t2V/02d856d598.webp"},"annoyed":{"x":388,"y":81,"w":162,"h":150,"src":"https://i.postimg.cc/gJycmT90/b672728152.webp"},"tired":{"x":388,"y":81,"w":161,"h":150,"src":"https://i.postimg.cc/Fz9rRVmd/dce2d3186e.webp"},"calm":{"x":388,"y":81,"w":162,"h":150,"src":"https://i.postimg.cc/PxnrGkRY/4815800f58.webp"},"love":{"x":388,"y":81,"w":250,"h":150,"src":"https://i.postimg.cc/Hx0WdhGG/a4138d21c3.webp"}},"kimono":{"smile":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/d1ctMKxW/6609de6b2c.webp"},"shy":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/9f7FNfJB/40bec952d6.webp"},"angry":{"x":389,"y":45,"w":161,"h":185,"src":"https://i.postimg.cc/VLCGvQGp/1b5d7052cb.webp"},"wow":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/HjDtXnZR/7f4a639888.webp"},"sleepy":{"x":389,"y":82,"w":254,"h":148,"src":"https://i.postimg.cc/Y2GK6PDB/6fd74dfd4e.webp"},"love":{"x":389,"y":82,"w":249,"h":148,"src":"https://i.postimg.cc/d3qs1jvC/e759f0304f.webp"},"playful":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/T1Zt0CwT/0c294a4061.webp"},"sly":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/tTGC0HcG/90f67992d5.webp"},"scared":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/Twj2f483/bb55a8c928.webp"},"cry":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/6Qv51QYC/1566e7eeee.webp"},"annoyed":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/YSWqySb3/4238635944.webp"},"wow2":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/Y0pr9zkh/d9c3a5fcea.webp"},"joy":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/zfgXPf0b/0157f9a593.webp"}},"gown":{"smile":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/T1RdwJG3/d8b81e6d6c.webp"},"wink":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/LXk42bd1/c7ee310e55.webp"},"calm":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/zDbZCQ2r/6c1bde8c96.webp"},"angry":{"x":389,"y":45,"w":161,"h":185,"src":"https://i.postimg.cc/d1ctMKfF/91eb3f06a6.webp"},"wow":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/MHW6Tmxf/e3b272c1d7.webp"},"sleepy":{"x":389,"y":82,"w":254,"h":148,"src":"https://i.postimg.cc/hGdP3GpJ/056fb36692.webp"},"sly":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/LXF6dMbt/511cb48e30.webp"},"shy":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/5yx40S1X/dc08350ebe.webp"},"sad":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/g0ZkB0NH/3507b701f9.webp"},"joy":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/RFxVrzDy/830113a7b5.webp"},"love":{"x":389,"y":82,"w":249,"h":148,"src":"https://i.postimg.cc/8zdZddVp/1e4c691169.webp"},"scared":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/Fz9rRVmR/d99da46276.webp"},"think":{"x":389,"y":82,"w":222,"h":148,"src":"https://i.postimg.cc/W3mpTfBK/a006eb36aa.webp"},"playful":{"x":389,"y":82,"w":161,"h":148,"src":"https://i.postimg.cc/hvSDj1gh/d9d0f310ee.webp"}}};
+const ENAMES={"smile":"Улыбка","joy":"Радость","wink":"Подмигивание","love":"Обожание","calm":"Довольна","wow":"Удивление","wow2":"Восторг","shock":"Шок","shy":"Смущение","sly":"Хитрость","playful":"Игривость","think":"Задумалась","angry":"Злость","annoyed":"Раздражение","sad":"Грусть","bored":"Скука","cry":"Слёзы","scared":"Испуг","dizzy":"Кружится","sleepy":"Сонная","tired":"Усталость"};
+// если у наряда нет нужной эмоции, берётся похожая
+const ALT={wink:['joy','smile'],joy:['wink','smile'],dizzy:['scared','think','shock','wow'],bored:['sad','tired','annoyed','sleepy'],angry:['annoyed'],
+ wow:['shock','wow2','scared'],wow2:['joy','playful','wow'],shy:['love','smile'],calm:['smile'],love:['smile'],smile:['calm']};
+const setName=()=>wear.outfit||'pgst';   // у «Классики» то же лицо, что у pgst
+let emo='',emoSet='',emoT=0,emoA=0;
+window.amaliaFeel=(n,sec=6)=>{const set=setName(),E=EMO[set];if(!E)return;
+ n=[n,...(ALT[n]||[]),'smile'].find(k=>E[k]);if(!n)return;
+ const d=E[n],key='emo_'+set+'_'+n,go=()=>{emo=key;emoSet=set;emoT=sec;emoA=0};
+ if(A[key])return go();
+ const i=new Image;i.onload=()=>{A[key]=layer({n:key,x:d.x,y:d.y,w:d.w,h:d.h,nx:Math.ceil(d.w/10),ny:Math.ceil(d.h/10)},i);go()};loadImg(i,d.src)};
+window.amaliaEmoUI=()=>{const E=EMO[setName()]||{};
+ document.querySelectorAll('.emo-list,.remo').forEach(box=>{box.replaceChildren(...Object.keys(ENAMES).filter(k=>E[k]).map(k=>{
+   const b=document.createElement('button');b.type='button';b.dataset.emo=k;b.textContent=ENAMES[k];return b}))})};
+function loadOutfit(n){const d=OUTFITS[n];if(!d||A['fit_'+n]||loading[n])return;loading[n]=1;const i=new Image;
+ i.onload=()=>A['fit_'+n]=layer({n,x:d.x,y:d.y,w:d.w,h:d.h,nx:Math.round(d.w/10),ny:Math.round(d.h/10)},i);loadImg(i,d.src)}
+const ward=document.getElementById('ward');
+const mark=()=>{ward.querySelectorAll('button[data-look]').forEach(x=>x.setAttribute('aria-pressed',wear.outfit===x.dataset.look));amaliaEmoUI()};
+function dressUp(){loadOutfit(wear.outfit);mark()}
+ward.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.emo){amaliaFeel(b.dataset.emo,8);return}
+ if(b.id=='wx'){ward.hidden=true;return}
+ const n=b.dataset.look;wear.outfit=n;loadOutfit(n);mark();wink=.9;
+ try{localStorage.setItem('outfit',JSON.stringify(n))}catch{}};
+document.getElementById('wbtn').onclick=()=>{ward.hidden=!ward.hidden;if(!ward.hidden)document.getElementById('ask')?.setAttribute('hidden','');if(!ward.hidden)document.getElementById('am').classList.remove('off')};
+})();
+const lines=['Звал меня?~','Скажи «галерея», «путь» или «секрет», если включил голос.','Госпожа замечает твой интерес.'];
+let li=0;
+$('#amt').onclick=()=>$('#am').classList.toggle('off');
+setTimeout(()=>say('Я Амалия. Нажми на меня, если нужна помощь~'),900);
+</script>
+<form class="box" id="ask" hidden>
+<div><button type="button" data-q="галерея">Галерея</button><button type="button" data-q="секрет">Секрет</button><button type="button" data-q="тема">Тема</button><button type="button" data-q="время">Время</button><button type="button" data-q="таймер 5">Таймер 5 мин</button><button type="button" data-q="монетка">Монетка</button><button type="button" id="snd">🔊 Озвучка</button><button type="button" id="x">✕</button></div>
+<input id="q" placeholder="Напиши Амалии: таймер 10, путь, время…" autocomplete="off">
+</form>
+<script>
+(()=>{
+let sound=true,timer;
+const am=$('#am'),panel=$('#ask'),base=say;
+// Озвучка: Piper (голос Irina), пока не загрузился или не сработал — голос браузера
+let piper=null,src=null,job=0,busy=false,pending='',unlocked=false;
+const AX=window.AudioContext||window.webkitAudioContext,ac=AX?new AX():null,VOICE='ru_RU-irina-medium';
+const TONE=1.2; // высота «втуберского» голоса: 1 — обычный, 1.3 — совсем тонкий
+let piperAsked=false;
+function loadPiper(){
+  if(piperAsked||LITE)return; piperAsked=true;
+  import('https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.4/+esm')
+    .then(async m=>{await m.predict({text:'Привет',voiceId:VOICE});piper=m})
+    .catch(e=>console.warn('Piper недоступен, говорю голосом браузера',e));
+}
+const CLIPS={"яамалиянажминаменяеслинужнапомощь": "assets/d4fb803d1c.mp3", "чемпомочь": "assets/c57180f8b7.mp3", "какпожелаешь": "assets/c1d32e7405.mp3", "приветрадачтотыздесь": "assets/a79c2d952b.mp3", "этогояпоканепонимаюспросичтотыумеешь": "assets/046b8a7394.mp3", "выпалорёл": "assets/43d6c1b7bf.mp3", "выпаларешка": "assets/daaa47903f.mp3", "таймеротменён": "assets/5d82b89610.mp3", "листаюсайтоткрываюразделыменяютемуставлютаймерговорювремяибросаюмонетку": "assets/adc6690c8f.mp3", "яамалиятвояассистентканаэтомсайте": "assets/b3838e0f31.mp3", "здесьможнопознакомитьсясомнойпоближе": "assets/447ab7d330.mp3", "нажминаартчтобыоткрытькрупно": "assets/b846ce62b9.mp3", "теперьтыменяслышишь": "assets/7aa5e4f8ce.mp3", "аэтомояхронология": "assets/732f4a5304.mp3", "последнийшагзатобой": "assets/1b3891e30d.mp3", "тынашелсекретноепосланиевторойшагнапутикпознаниюамалиитыупорен": "assets/3a6ac1b2d3.mp3", "тынашелсекретноепосланиетыпроявляешьнастойчивостьэтонравитсягоспоже": "assets/668e78f119.mp3", "тынашелсекретноепосланиетрикликатридоказательстватвоегоинтересагоспожазамечаетэто": "assets/17f8b2ca4c.mp3", "тынашелсекретноепосланиечетвертоеприкосновениетыявнохочешьузнатьбольшеможеттыдостоин": "assets/34b30958da.mp3", "госпожаамалияоцениваеттвоюсмелостьсвязьчерезофициальный": "assets/d49f8be417.mp3", "госпожаамалияцениттвоювнимательностьвозможнотыдостоинбольшегочемкажетсянапервыйвзгляд": "assets/7197c70466.mp3", "времявышло": "assets/d5b3e2736c.mp3"};
+function hush(){job++;busy=false;if(src){try{src.stop()}catch{}src=null}window.speechSynthesis&&speechSynthesis.cancel()}
+function native(t){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';u.pitch=1.6;u.rate=1.08;
+  const ru=speechSynthesis.getVoices().filter(v=>/^ru/i.test(v.lang)),f=ru.find(v=>/irina|svetlana|milena|katya|alena|dariya|ирина|светлана|милена|female|жен/i.test(v.name))||ru.find(v=>!/pavel|dmitr|yuri|male(?!.*fe)|павел|дмитрий|юрий/i.test(v.name));if(f)u.voice=f;speechSynthesis.speak(u)}
+async function speak(text){
+  hush(); const t=text.replace(/~/g,''),my=job;
+  const clip=CLIPS[t.toLowerCase().replace(/[^а-яё]/g,'')];
+  if(!clip)loadPiper();
+  if(!ac||(!clip&&!piper))return native(t);
+  busy=true;
+  try{
+    const wav=clip?await fetch(clip):await piper.predict({text:t,voiceId:VOICE});
+    const buf=await ac.decodeAudioData(await wav.arrayBuffer());
+    if(my!==job)return;
+    const rate=clip?1:TONE;
+    src=ac.createBufferSource();src.buffer=buf;src.playbackRate.value=rate;
+    const eq=ac.createBiquadFilter();eq.type='highshelf';eq.frequency.value=3500;eq.gain.value=clip?0:4;src.connect(eq).connect(ac.destination);
+    src.onended=()=>{if(my===job)busy=false};
+    src.start();window.amaliaTalk&&amaliaTalk(buf.duration/rate);
+  }catch(e){console.warn(e);if(my===job){busy=false;native(t)}}
+}
+// Браузер не даёт звук до первого касания: запоминаем фразу и говорим при нём
+function unlock(){if(unlocked)return;unlocked=true;ac&&ac.resume();if(sound&&pending)speak(pending);pending=''}
+['pointerup','keydown'].forEach(n=>addEventListener(n,unlock,{capture:true,once:true}));
+say=text=>{base(text);if(!sound)return;if(unlocked||navigator.userActivation?.hasBeenActive){unlocked=true;ac&&ac.resume();speak(text)}else pending=text};
+function ask(text){
+  const q=text.toLowerCase().trim(); if(!q)return;
+  let m;
+  if(/отмен.*таймер/.test(q)){clearTimeout(timer);return say('Таймер отменён.')}
+  if(/таймер|напомни/.test(q)){
+    m=q.match(/\d+/); const min=m?Math.min(+m[0],600):5;
+    clearTimeout(timer); timer=setTimeout(()=>{say('Время вышло!');navigator.vibrate&&navigator.vibrate(400)},min*60000);
+    return say('Засекла '+min+' мин. Не закрывай страницу.')}
+  if(/врем|который час/.test(q))return say('Сейчас '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'.');
+  if(/монет/.test(q))return say(Math.random()<.5?'Выпал орёл.':'Выпала решка.');
+  if(/привет|здравств/.test(q))return say('Привет~ Рада, что ты здесь.');
+  if(/кто ты|как тебя/.test(q))return say('Я Амалия, твоя ассистентка на этом сайте.');
+  if(/умееш|помощь/.test(q))return say('Листаю сайт, открываю разделы, меняю тему, ставлю таймер, говорю время и бросаю монетку.');
+  const c=commands.find(c=>c[0].test(q));
+  if(c){c[1]();if(!/секрет|напи|почт/.test(q))say('Как пожелаешь~')}
+  else say('Этого я пока не понимаю. Спроси «что ты умеешь».');
+}
+run=text=>{if(busy||window.speechSynthesis&&speechSynthesis.speaking)return;$('#heard').textContent='Слышу: '+text;ask(text);clearTimeout(run.t);run.t=setTimeout(()=>$('#heard').textContent='',2500)};
+panel.onsubmit=e=>{e.preventDefault();ask($('#q').value);$('#q').value=''};
+panel.querySelectorAll('[data-q]').forEach(k=>k.onclick=()=>ask(k.dataset.q));
+$('#x').onclick=()=>panel.hidden=true;
+$('#snd').onclick=e=>{sound=!sound;e.target.textContent=(sound?'🔊':'🔇')+' Озвучка';if(sound)say('Теперь ты меня слышишь.');else hush()};
+// нажатие открывает меню, перетаскивание двигает
+let start,ox=0,oy=0,moved;
+const c=$('#amc');
+let tap;
+c.addEventListener('pointerdown',e=>{if($('#room').open)return;start=[e.clientX-ox,e.clientY-oy];moved=false;c.setPointerCapture(e.pointerId)});
+c.addEventListener('pointermove',e=>{if(!start)return;const x=e.clientX-start[0],y=e.clientY-start[1];
+  if(!moved&&Math.hypot(x-ox,y-oy)<8)return;moved=true;
+  ox=Math.max(am.offsetWidth-innerWidth,Math.min(0,x));oy=Math.max(am.offsetHeight-innerHeight,Math.min(0,y));
+  am.style.translate=ox+'px '+oy+'px';am.classList.toggle('l',am.getBoundingClientRect().left<innerWidth/3)});
+c.addEventListener('pointerup',()=>{if(!start)return;start=null;if(moved)return;
+  if(tap){clearTimeout(tap);tap=null;return openRoom()}
+  tap=setTimeout(()=>{tap=null;panel.hidden=!panel.hidden;if(!panel.hidden){$('#ward').hidden=true;say('Чем помочь?')}},300)});
+c.addEventListener('pointercancel',()=>start=null);
+// комментарии к разделам
+const notes={stream:'Смотри мои стримы и клипы~',exclusive:'Самое особенное только для преданных~',about:'Здесь можно познакомиться со мной поближе.',gallery:'Нажми на арт, чтобы открыть крупно.',world:'А это моя хронология.',social:'Подписывайся, не заставляй меня ждать~',schedule:'Вот где ты мог меня видеть.',cta:'Последний шаг за тобой~'};
+const io=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){say(notes[e.target.id]);io.unobserve(e.target)}}),{rootMargin:'0px 0px -40% 0px'});
+Object.keys(notes).forEach(id=>io.observe($('#'+id)));
+})();
+</script>
+<script>
+/* Топ зрителей вписывается вручную: [['Ник','за что']] */
+const TOP = [];
+(()=>{
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+const link=(a,url)=>{a.href=url;a.target='_blank';a.rel='noopener';return a};
+
+function clips(list){
+  const box=document.querySelector('.clips'); box.textContent='';
+  for(const c of list){
+    const a=link(el('a','','box btn'),'https://www.youtube.com/watch?v='+encodeURIComponent(c.id));
+    const i=el('img'); i.src=`https://i.ytimg.com/vi/${encodeURIComponent(c.id)}/hqdefault.jpg`; i.alt=''; i.loading='lazy';
+    a.append(i,el('span',c.title)); box.appendChild(a);
+  }
+}
+clips([{id:'a-DKBXfWfYQ',title:'Это МАЛО'},{id:'di1EXr4NPyA',title:'20 сантиметров'}]);
+
+const top=document.querySelector('#top');
+for(const row of (TOP.length?TOP:[['Здесь появятся самые преданные~']])){
+  const li=el('li'); row.forEach(v=>li.appendChild(el('span',v))); top.appendChild(li);
+}
+
+// data.json создаёт GitHub Actions; при открытии файла с диска остаются данные из страницы
+fetch('data.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+  if(d.clips?.length) clips(d.clips);
+  const plan=d.schedule?.length, rows=plan?d.schedule:d.streams;
+  if(rows?.length){
+    document.querySelector('#schedule').textContent=plan?'Расписание стримов':'Недавние стримы';
+    const list=document.querySelector('ul.sched:not(#top)'); list.textContent='';
+    for(const s of rows){
+      const li=el('li');
+      li.append(el('b',new Date(s.start).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})),el('span',s.title));
+      list.appendChild(li);
+    }
+    document.querySelector('.asof').firstChild.textContent='Обновляется автоматически, время ваше. Подробнее на ';
+  }
+  const art=document.querySelector('#fanart');
+  for(const src of d.fanart||[]){
+    const b=el('button','','box'); const i=el('img'); i.src=src; i.alt='Фан-арт';
+    b.dataset.cap='Фан-арт';document.querySelector('.empty').hidden=true;
+    b.appendChild(i); art.appendChild(b);
+  }
+}).catch(()=>{});
+})();
+</script>
+<script>
+/* Видео прямо на сайте. Работает только на опубликованном сайте, не из файла на диске */
+(()=>{
+if(!location.protocol.startsWith('http')) return;
+const frame=(src,title)=>{const f=document.createElement('iframe');f.src=src;f.title=title;f.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';f.allowFullscreen=true;return f};
+const player=document.querySelector('#player'), box=document.querySelector('#frame');
+document.querySelector('.clips').addEventListener('click',e=>{
+  const a=e.target.closest('a'); if(!a) return;
+  e.preventDefault();
+  const id=new URL(a.href).searchParams.get('v');
+  box.replaceChildren(frame(`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1`,a.textContent));
+  player.showModal();
+});
+player.addEventListener('close',()=>box.replaceChildren());
+document.querySelector('#live').appendChild(frame(`https://player.twitch.tv/?channel=amalia_goddes&parent=${location.hostname}&autoplay=false`,'Трансляция на Twitch'));
+})();
+</script>
+<style>
+/* ===== 3D-эффект: толстая кромка и твёрдая тень. Цвет «боковой грани» — --side ===== */
+body{--side:#1c1418}
+body.dark{--side:#8a1733}
+body .box,body .btn,body #ward button,body #ask button,body .badge,body .window,body .avatar,body .tools{border:3px solid var(--side)}
+body .box,body .btn,body .tools{box-shadow:5px 5px 0 var(--side),inset 0 1px 0 var(--shine)}
+body .window{box-shadow:10px 10px 0 var(--side),inset 0 1px 0 var(--shine)}
+body .avatar{box-shadow:7px 7px 0 var(--side)}
+body .badge,body #ward button,body #ask button{box-shadow:3px 3px 0 var(--side)}
+body .btn:hover,body #ward button:hover,body #ask button:hover,body .gallery button:hover{border-color:var(--side);transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--side),inset 0 1px 0 var(--shine)}
+body .btn:active,body #ward button:active,body #ask button:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--side)}
+body .line li.next{border-color:var(--side);box-shadow:5px 5px 0 var(--side)}
+body .stats,body .cards,body .gallery,body .socials,body .clips{gap:15px}
+body .line li{margin-bottom:18px}
+body .actions{gap:16px}
+</style>
+<style>
+/* ===== Палитра: чёрный #090909, белый #F5F3F3, бордовый #80152D ===== */
+:root{--accent:128,21,45;--bg:#F5F3F3;--ink:#090909;--muted:#5c5456;--hi:#80152D;
+  --glass:linear-gradient(rgba(245,243,243,.9),rgba(245,243,243,.86));--tile:linear-gradient(rgba(255,255,255,.6),rgba(245,243,243,.45))}
+body{--side:#090909}
+body.dark{--side:#80152D;--bg:#090909;--ink:#F5F3F3;--muted:#b9b2b3;--hi:#F5F3F3;
+  --glass:linear-gradient(rgba(9,9,9,.86),rgba(9,9,9,.8));--tile:linear-gradient(rgba(245,243,243,.06),rgba(245,243,243,.025))}
+body::before{background:linear-gradient(rgba(128,21,45,.55),rgba(9,9,9,.88)),url("https://i.postimg.cc/FRbFNBtf/bg-blur.jpg"),url("assets/bg-blur.jpg") center/cover no-repeat}
+body.dark::before{filter:brightness(.75)}
+body::after{background:radial-gradient(60% 45% at 80% 0%,rgba(128,21,45,.4),transparent 70%)}
+.cover{aspect-ratio:4/5;max-height:640px;width:100%;background:#a81c3c;-webkit-mask-image:none;mask-image:none}
+.cover::after{z-index:1;background:linear-gradient(to top,#090909 4%,rgba(9,9,9,.55) 30%,transparent 58%)}
+.hero-title{position:absolute;z-index:2;left:0;right:0;bottom:92px;text-align:center;color:#F5F3F3}
+.hero-title p{font-size:.74rem;letter-spacing:.42em;text-transform:uppercase;opacity:.85}
+.hero-title .name{margin:0;font-size:clamp(3rem,13vw,5.6rem);line-height:1.05;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 0 36px #80152D,5px 5px 0 #80152D}
+#hero .avatar{width:150px;height:150px;margin-top:-76px}
+.handle{margin-top:18px}
+.hero-actions{margin-top:20px}
+a.main-btn,a.second{text-decoration:none}
+body .main-btn,body #ward button[aria-pressed="true"],body .voice.on{color:#F5F3F3;background:linear-gradient(110deg,#80152D,#a01d3c 45%,#80152D);box-shadow:5px 5px 0 var(--side),0 0 26px rgba(128,21,45,.65)}
+body:not(.dark) .voice.on,body:not(.dark) #ward button[aria-pressed="true"]{color:#F5F3F3}
+.second{display:grid;place-items:center;padding:0 26px;border-radius:40px;font-weight:800;color:var(--ink)}
+section,footer#social{scroll-margin-top:16px}
+section{padding-top:34px;margin-top:34px;border-top:1px solid var(--edge)}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:.7rem;font-weight:700;letter-spacing:.36em;text-transform:uppercase;color:var(--muted)}
+.eyebrow::before{content:'';width:28px;height:3px;background:#80152D;box-shadow:0 0 12px #80152D}
+main h2{font-size:1.65rem;margin:6px 0 20px}
+main h2::before{display:none}
+h3{font-size:1.05rem;font-weight:800;margin:28px 0 14px;scroll-margin-top:20px}
+.gallery figure{min-width:0}
+main .gallery:not(#fanart){grid-template-columns:repeat(3,1fr);gap:18px 16px}
+main .gallery figure button{width:100%;aspect-ratio:3/4}
+.gallery button:hover img,.gallery button:focus-visible img{scale:1.18}
+figcaption{margin-top:11px;text-align:center;line-height:1.3}
+figcaption b{display:block;font-size:.84rem}
+figcaption time,#lbcap time{display:block;font-size:.72rem;letter-spacing:.08em;color:var(--muted)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tile{display:block;padding:18px;border-radius:24px}
+.tile b{display:block}
+.tile small{display:block;margin-top:4px;color:var(--muted);font-size:.78rem}
+body .vip{color:#F5F3F3;background:linear-gradient(135deg,#80152D,#3d0a16)}
+.vip small{color:#F5F3F3}
+.vip:not([href]){cursor:default}
+.empty{padding:16px 20px;font-size:.9rem;color:var(--muted)}
+.empty[hidden]{display:none}
+.cta h3{margin-top:34px;font-size:1.2rem}
+footer#social{padding-top:34px;margin-top:40px;border-top:3px solid #80152D;text-align:center}
+footer#social h2{color:var(--ink)}
+.contacts{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.contacts .main-btn{margin-bottom:10px}
+/* полный экран */
+dialog#lightbox{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:56px 12px 70px;border:0;border-radius:0;background:rgba(9,9,9,.97);color:#F5F3F3;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+#lightbox img{width:100%;height:100%;max-height:none;object-fit:contain;border-radius:0}
+.lb{position:absolute;z-index:2;width:46px;height:46px;border-radius:50%;border:2px solid #80152D;background:#090909;color:#F5F3F3;font-size:1.4rem;cursor:pointer}
+.lb:hover{background:#80152D}
+.lb.x{top:max(8px,env(safe-area-inset-top));right:12px}
+.lb.prev{left:10px;top:50%}
+.lb.next{right:10px;top:50%}
+#lbcap{position:absolute;left:0;right:0;bottom:14px;text-align:center}
+#lbcap time{color:#b9b2b3}
+@media(max-width:560px){
+  main .gallery:not(#fanart){grid-template-columns:1fr 1fr}
+  .duo{grid-template-columns:1fr}
+  #rail{width:auto!important}
+  body .tools{flex-direction:row}
+  .tools button{width:44px}
+  #ask,#ward{left:8px;bottom:68px;width:calc(100vw - 16px)}
+  .hero-actions .main-btn{padding:15px 16px;font-size:.92rem;white-space:nowrap}
+  .hero-actions .second{padding:0 16px;font-size:.88rem}
+  .hero-title{bottom:78px}
+  #hero .avatar{width:128px;height:128px;margin-top:-62px}
+}
+</style>
+<script>
+/* ===== Даты артов: впишите в формате 'ДД.ММ.ГГГГ', порядок как в галерее ===== */
+const ART_DATES=['','','','','',''];
+/* Ссылка на Boosty: вставьте между кавычками, и кнопка заработает */
+const BOOSTY='';
+(()=>{
+const arts=[...document.querySelectorAll('.gallery figure')];
+arts.forEach((f,i)=>{const d=ART_DATES[i]||'';f.querySelector('button').dataset.date=d;f.querySelector('time').textContent=d||'Дата — скоро'});
+if(BOOSTY){const a=$('#boosty');a.href=BOOSTY;a.target='_blank';a.rel='noopener';a.querySelector('small').textContent='Эксклюзивные материалы'}
+const box=$('#lightbox');let list=[],at=0;
+function show(i){
+  at=(i+list.length)%list.length;const b=list[at],img=b.querySelector('img');
+  $('#big').src=img.src;$('#big').alt=img.alt;
+  $('#lbcap b').textContent=b.dataset.cap||'';
+  $('#lbcap time').textContent=(b.dataset.date?b.dataset.date+' · ':'')+(at+1)+' / '+list.length;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.gallery button'); if(!b) return;
+  list=[...b.closest('.gallery').querySelectorAll('button')];show(list.indexOf(b));box.showModal();
+});
+$('#lbx').onclick=()=>box.close();
+$('#lbp').onclick=()=>show(at-1);
+$('#lbn').onclick=()=>show(at+1);
+box.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(at-1);if(e.key==='ArrowRight')show(at+1)});
+let x0=null;
+box.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+box.addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>50)show(at+(d<0?1:-1))},{passive:true});
+})();
+</script>
+<style>
+/* обложка растворяется в фон окна: в светлой теме красный → белый, в тёмной красный → чёрный */
+#hero{position:relative}
+.cover::after{content:none}
+body:not(.dark) .cover::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:lighten;background:linear-gradient(transparent 34%,#a81c3c 66%)}
+.cover{-webkit-mask-image:var(--fade);mask-image:var(--fade);
+  --fade:linear-gradient(#000 42%,rgba(0,0,0,.92) 52%,rgba(0,0,0,.76) 62%,rgba(0,0,0,.54) 72%,rgba(0,0,0,.32) 81%,rgba(0,0,0,.14) 90%,rgba(0,0,0,.04) 96%,transparent)}
+.hero-title{bottom:166px;pointer-events:none}
+body:not(.dark) .hero-title{text-shadow:0 1px 14px rgba(128,21,45,.9)}
+body:not(.dark) .hero-title .name{text-shadow:5px 5px 0 #80152D,0 0 30px #80152D}
+@media(max-width:560px){.hero-title{bottom:144px}}
+</style>
+<script>
+/* Эмоция подбирается по тому, что говорит Амалия */
+(()=>{
+const RULES=[[/секрет/,'wink'],[/внимательност/,'love'],[/смелость|email/,'shy'],[/не понимаю/,'dizzy'],[/время вышло/,'angry'],[/отмен/,'bored'],
+ [/привет|рада/,'love'],[/выпал/,'wow'],[/засекла/,'calm'],[/умееш|листаю|меняю/,'wow2'],[/подписывайся|ждать/,'angry'],[/преданн|последний шаг/,'shy'],
+ [/стрим|клип/,'wow2'],[/таймер|сейчас/,'calm'],[/./,'smile']];
+const base=say;
+say=text=>{base(text);const t=text.toLowerCase();window.amaliaFeel&&amaliaFeel(RULES.find(r=>r[0].test(t))[1])};
+})();
+</script>
+<dialog id="room" aria-label="Амалия в полный рост">
+  <div class="rstage">
+    <div class="rview"></div>
+    <div class="rzoom"><button type="button" id="zin" aria-label="Приблизить">+</button><button type="button" id="zout" aria-label="Отдалить">−</button></div>
+  </div>
+  <div class="rpanel">
+    <p>Одежда</p><div class="rlooks"></div>
+    <p class="remo-t">Эмоции</p><div class="remo"></div>
+  </div>
+  <button type="button" id="rclose" aria-label="Закрыть">✕</button>
+</dialog>
+<style>
+dialog#room{--room:url("https://i.postimg.cc/B6fQWGVd/8236c25edf.webp");position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#090909;color:#F5F3F3;box-shadow:none;text-align:left;-webkit-backdrop-filter:none;backdrop-filter:none}
+dialog#room[open]{display:flex}
+#room::before{content:'';position:absolute;inset:-30px;background:var(--room) center/cover;filter:blur(18px) brightness(.45)}
+.rstage{position:relative;flex:none;height:100%;aspect-ratio:2/3;max-width:calc(100% - 300px);margin:0 auto;overflow:hidden;background:var(--room) center bottom/cover;touch-action:none}
+.rview{position:absolute;inset:0;transform-origin:0 0;cursor:grab}
+.rview #amc{position:absolute;left:0;top:0;width:100%;height:100%;cursor:grab;filter:drop-shadow(0 8px 18px #000c)}
+.rstage #say{position:absolute;left:12px;right:auto;bottom:auto;top:12px;width:auto;max-width:70%;z-index:2}
+.rpanel{position:relative;width:300px;flex:none;overflow:auto;padding:70px 18px 24px;background:rgba(9,9,9,.82);border-left:3px solid #80152D}
+.rpanel p{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:#b9b2b3;margin:6px 0 10px}
+.rpanel div{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+#room button{border:2px solid #80152D;background:#141012;color:#F5F3F3;border-radius:30px;padding:8px 14px;font-size:.82rem;font-weight:700;cursor:pointer;box-shadow:3px 3px 0 #80152D}
+#room button:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 #80152D}
+#room button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #80152D}
+#room button[aria-pressed="true"]{background:#80152D}
+.rzoom{position:absolute;right:12px;bottom:14px;display:flex;flex-direction:column;gap:10px;z-index:2}
+#room .rzoom button,#room #rclose{width:46px;height:46px;padding:0;font-size:1.3rem;border-radius:50%}
+#room #rclose{position:absolute;top:max(10px,env(safe-area-inset-top));right:14px;z-index:3}
+@media(max-width:700px){
+  dialog#room[open]{flex-direction:column}
+  .rstage{flex:1;height:auto;min-height:0;width:100%;max-width:none;aspect-ratio:auto}
+  .rpanel{width:100%;padding:10px 12px 14px;border-left:0;border-top:3px solid #80152D}
+  .rpanel p{margin:0 0 6px}
+  .rpanel div{flex-wrap:nowrap;overflow-x:auto;margin-bottom:8px;padding:2px 2px 6px}
+  .rpanel button{flex:none}
+}
+</style>
+<script>
+(()=>{
+const room=$('#room'),stage=room.querySelector('.rstage'),view=room.querySelector('.rview'),am=$('#am'),cv=$('#amc'),bubble=$('#say'),ward=$('#ward');
+const looks=room.querySelector('.rlooks'),emos=room.querySelector('.remo');
+const sync=()=>looks.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',ward.querySelector(`[data-look="${b.dataset.v}"]`).getAttribute('aria-pressed')));
+for(const [sel,box,key] of [['[data-look]',looks,'look']])
+  ward.querySelectorAll(sel).forEach(src=>{const b=document.createElement('button');b.type='button';b.textContent=src.textContent;b.dataset.v=src.dataset[key];
+    b.onclick=()=>{src.click();sync()};box.appendChild(b)});
+emos.onclick=e=>{const b=e.target.closest('button');if(b)amaliaFeel(b.dataset.emo,8)};
+/* приближение: холст увеличивается по-настоящему, поэтому картинка остаётся чёткой */
+let z=1,x=0,y=0;
+function apply(){
+  const W=stage.clientWidth,H=stage.clientHeight;
+  x=Math.min(0,Math.max(W*(1-z),x));y=Math.min(0,Math.max(H*(1-z),y));
+  cv.style.width=z*100+'%';cv.style.height=z*100+'%';view.style.transform=`translate(${x}px,${y}px)`;
+}
+function zoom(to,cx=stage.clientWidth/2,cy=stage.clientHeight*.12){
+  to=Math.min(3,Math.max(1,to));x=cx-(cx-x)*to/z;y=cy-(cy-y)*to/z;z=to;apply();
+}
+const local=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+$('#zin').onclick=()=>zoom(z+.5);$('#zout').onclick=()=>zoom(z-.5);
+stage.addEventListener('wheel',e=>{e.preventDefault();zoom(z*(e.deltaY<0?1.15:1/1.15),...local(e))},{passive:false});
+const pts=new Map();
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;pts.set(e.pointerId,local(e));stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId))return;
+  const old=[...pts.values()],prev=pts.get(e.pointerId),now=local(e);pts.set(e.pointerId,now);
+  if(pts.size===1){x+=now[0]-prev[0];y+=now[1]-prev[1];apply();return}
+  const cur=[...pts.values()],d=a=>Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);
+  zoom(z*d(cur)/(d(old)||1),(cur[0][0]+cur[1][0])/2,(cur[0][1]+cur[1][1])/2);
+});
+['pointerup','pointercancel'].forEach(n=>stage.addEventListener(n,e=>pts.delete(e.pointerId)));
+window.openRoom=()=>{
+  if(room.open)return;
+  $('#ask').hidden=true;ward.hidden=true;am.classList.remove('off');
+  view.appendChild(cv);stage.appendChild(bubble);bubble.hidden=true;
+  z=1;x=y=0;room.showModal();apply();sync();amaliaEmoUI();
+};
+room.addEventListener('close',()=>{cv.style.width=cv.style.height='';am.append(bubble,cv);pts.clear()});
+$('#rclose').onclick=()=>room.close();
+addEventListener('resize',()=>room.open&&apply());
+})();
+</script>
+<style>
+/* ===== Лёгкий режим: без стекла, зерна и бесконечных анимаций ===== */
+html.lite{scroll-behavior:auto}
+html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lite .grain{display:none}
+html.lite .cover img,html.lite .ribbon div,html.lite .main-btn::after,html.lite .voice.on,html.lite .word{animation:none!important}
+html.lite #amc,html.lite dialog#room #amc{filter:none}
+html.lite dialog#room::before{filter:brightness(.4)}
+</style>
+</body>
+</html>

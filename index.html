@@ -602,7 +602,7 @@ const loc=n=>gl.getUniformLocation(pg,n),uRes=loc('res'),uOff=loc('off'),uK=loc(
 gl.enable(gl.BLEND);gl.blendFunc(1,771);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
 const aP=gl.getAttribLocation(pg,'p'),aU=gl.getAttribLocation(pg,'u');
 function layer(d,img){
- const nx=LITE?Math.ceil(d.nx/2):d.nx,ny=LITE?Math.ceil(d.ny/2):d.ny,uv=[],base=[],ix=[];
+ const nx=d.nx,ny=d.ny,uv=[],base=[],ix=[];
  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){uv.push(i/nx,j/ny);base.push(d.x+d.w*i/nx,d.y+d.h*j/ny)}
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;ix.push(a,a+1,b,a+1,b+1,b)}
  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
@@ -668,7 +668,7 @@ function frame(now){
   nextFlick-=dt;if(nextFlick<0){flick=.9;nextFlick=4+Math.random()*5}
   nextBlink-=dt;if(nextBlink<0){blink=.2;if(double){double=0;nextBlink=2.2+Math.random()*3.5}else{double=Math.random()<.22;nextBlink=double?.3:2.2+Math.random()*3.5}}
  }
- const r=Math.min(devicePixelRatio,LITE?1:1.5),W=Math.round(cv.clientWidth*r),H=Math.round(cv.clientHeight*r);
+ const r=Math.min(devicePixelRatio,2),W=Math.round(cv.clientWidth*r),H=Math.round(cv.clientHeight*r);
  if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
  gl.viewport(0,0,W,H);gl.clear(16384);gl.uniform2f(uRes,W,H);
  const k=Math.min(W/941,H/1672)*.93,o=[(W-941*k)/2,H-1672*k-H*.005];
@@ -744,7 +744,7 @@ function loadPiper(){
     .then(async m=>{await m.predict({text:'Привет',voiceId:VOICE});piper=m})
     .catch(e=>console.warn('Piper недоступен, говорю голосом браузера',e));
 }
-const CLIPS={"яамалиянажминаменяеслинужнапомощь": "assets/d4fb803d1c.mp3", "чемпомочь": "assets/c57180f8b7.mp3", "какпожелаешь": "assets/c1d32e7405.mp3", "приветрадачтотыздесь": "assets/a79c2d952b.mp3", "этогояпоканепонимаюспросичтотыумеешь": "assets/046b8a7394.mp3", "выпалорёл": "assets/43d6c1b7bf.mp3", "выпаларешка": "assets/daaa47903f.mp3", "таймеротменён": "assets/5d82b89610.mp3", "листаюсайтоткрываюразделыменяютемуставлютаймерговорювремяибросаюмонетку": "assets/adc6690c8f.mp3", "яамалиятвояассистентканаэтомсайте": "assets/b3838e0f31.mp3", "здесьможнопознакомитьсясомнойпоближе": "assets/447ab7d330.mp3", "нажминаартчтобыоткрытькрупно": "assets/b846ce62b9.mp3", "теперьтыменяслышишь": "assets/7aa5e4f8ce.mp3", "аэтомояхронология": "assets/732f4a5304.mp3", "последнийшагзатобой": "assets/1b3891e30d.mp3", "тынашелсекретноепосланиевторойшагнапутикпознаниюамалиитыупорен": "assets/3a6ac1b2d3.mp3", "тынашелсекретноепосланиетыпроявляешьнастойчивостьэтонравитсягоспоже": "assets/668e78f119.mp3", "тынашелсекретноепосланиетрикликатридоказательстватвоегоинтересагоспожазамечаетэто": "assets/17f8b2ca4c.mp3", "тынашелсекретноепосланиечетвертоеприкосновениетыявнохочешьузнатьбольшеможеттыдостоин": "assets/34b30958da.mp3", "госпожаамалияоцениваеттвоюсмелостьсвязьчерезофициальный": "assets/d49f8be417.mp3", "госпожаамалияцениттвоювнимательностьвозможнотыдостоинбольшегочемкажетсянапервыйвзгляд": "assets/7197c70466.mp3", "времявышло": "assets/d5b3e2736c.mp3"};
+const CLIPS={"яамалиянажминаменяеслинужнапомощь": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280874/d4fb803d1c.mp3", "чемпомочь": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280873/c57180f8b7.mp3", "какпожелаешь": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280873/c1d32e7405.mp3", "приветрадачтотыздесь": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280873/a79c2d952b.mp3", "этогояпоканепонимаюспросичтотыумеешь": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280871/046b8a7394.mp3", "выпалорёл": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280872/43d6c1b7bf.mp3", "выпаларешка": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280874/daaa47903f.mp3", "таймеротменён": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280872/5d82b89610.mp3", "листаюсайтоткрываюразделыменяютемуставлютаймерговорювремяибросаюмонетку": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280873/adc6690c8f.mp3", "яамалиятвояассистентканаэтомсайте": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280873/b3838e0f31.mp3", "здесьможнопознакомитьсясомнойпоближе": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280871/447ab7d330.mp3", "нажминаартчтобыоткрытькрупно": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280873/b846ce62b9.mp3", "теперьтыменяслышишь": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280872/7aa5e4f8ce.mp3", "аэтомояхронология": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280871/732f4a5304.mp3", "последнийшагзатобой": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280871/1b3891e30d.mp3", "тынашелсекретноепосланиевторойшагнапутикпознаниюамалиитыупорен": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280872/3a6ac1b2d3.mp3", "тынашелсекретноепосланиетыпроявляешьнастойчивостьэтонравитсягоспоже": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280873/668e78f119.mp3", "тынашелсекретноепосланиетрикликатридоказательстватвоегоинтересагоспожазамечаетэто": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280872/17f8b2ca4c.mp3", "тынашелсекретноепосланиечетвертоеприкосновениетыявнохочешьузнатьбольшеможеттыдостоин": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280872/34b30958da.mp3", "госпожаамалияоцениваеттвоюсмелостьсвязьчерезофициальный": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280874/d49f8be417.mp3", "госпожаамалияцениттвоювнимательностьвозможнотыдостоинбольшегочемкажетсянапервыйвзгляд": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280873/7197c70466.mp3", "времявышло": "https://res.cloudinary.com/vaywbqsw/video/upload/v1798280874/d5b3e2736c.mp3"};
 function hush(){job++;busy=false;if(src){try{src.stop()}catch{}src=null}window.speechSynthesis&&speechSynthesis.cancel()}
 function native(t){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';u.pitch=1.6;u.rate=1.08;
   const ru=speechSynthesis.getVoices().filter(v=>/^ru/i.test(v.lang)),f=ru.find(v=>/irina|svetlana|milena|katya|alena|dariya|ирина|светлана|милена|female|жен/i.test(v.name))||ru.find(v=>!/pavel|dmitr|yuri|male(?!.*fe)|павел|дмитрий|юрий/i.test(v.name));if(f)u.voice=f;speechSynthesis.speak(u)}
@@ -755,7 +755,7 @@ async function speak(text){
   if(!ac||(!clip&&!piper))return native(t);
   busy=true;
   try{
-    const wav=clip?await fetch(clip):await piper.predict({text:t,voiceId:VOICE});
+    const wav=clip?await fetch(clip).then(r=>r.ok?r:Promise.reject()).catch(()=>fetch('assets/'+clip.split('/').pop())):await piper.predict({text:t,voiceId:VOICE});
     const buf=await ac.decodeAudioData(await wav.arrayBuffer());
     if(my!==job)return;
     const rate=clip?1:TONE;
